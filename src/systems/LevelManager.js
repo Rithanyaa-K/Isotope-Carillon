@@ -418,3 +418,143 @@ export const LEVEL_DEFINITIONS = {
     rainAccumulation: true,
     completionMessage: 'Cyclone weathered! Clearing channel debris and freeing jammed mirrors saved the valley.',
     sources: [
+      { id: 'SRC_TOP', x: 640, y: 86, baseFlow: 8.6, speed: 1.45, label: 'Cyclone Peak' },
+      { id: 'SRC_L', x: 130, y: 145, baseFlow: 4.2, speed: 1.25, label: 'West Flood' },
+      { id: 'SRC_R', x: 1150, y: 145, baseFlow: 4.8, speed: 1.5, label: 'East Flood' }
+    ],
+    channels: [
+      { id: 'CH_TOP', from: [640, 96], to: [640, 155], material: 'stone', speed: 1.45, sourceId: 'SRC_TOP', targetMirrorId: 'M1' },
+      { id: 'CH_M1_L', from: [640, 155], to: [390, 195], material: 'stone', speed: 1.3, mirrorId: 'M1', mirrorDir: 'left', targetMirrorId: 'M2' },
+      { id: 'CH_M1_R', from: [640, 155], to: [890, 195], material: 'wood', speed: 1.45, mirrorId: 'M1', mirrorDir: 'right', targetMirrorId: 'M3' },
+      { id: 'CH_M1_D', from: [640, 155], to: [640, 295], material: 'stone', speed: 1.4, mirrorId: 'M1', mirrorDir: 'down', targetSiphonId: 'S2' },
+
+      { id: 'CH_L_IN', from: [130, 155], to: [390, 195], material: 'stone', speed: 1.25, sourceId: 'SRC_L', targetMirrorId: 'M2' },
+      { id: 'CH_M2_L', from: [390, 195], to: [220, 295], material: 'wood', speed: 1.3, mirrorId: 'M2', mirrorDir: 'left', targetSiphonId: 'S1' },
+      { id: 'CH_M2_D', from: [390, 195], to: [390, 520], material: 'stone', speed: 1.35, mirrorId: 'M2', mirrorDir: 'down', isDrain: true },
+
+      { id: 'CH_R_IN', from: [1150, 155], to: [890, 195], material: 'wood', speed: 1.5, sourceId: 'SRC_R', targetMirrorId: 'M3' },
+      { id: 'CH_M3_R', from: [890, 195], to: [1060, 295], material: 'wood', speed: 1.5, mirrorId: 'M3', mirrorDir: 'right', targetSiphonId: 'S3' },
+      { id: 'CH_M3_D', from: [890, 195], to: [890, 520], material: 'stone', speed: 1.4, mirrorId: 'M3', mirrorDir: 'down', isDrain: true },
+
+      { id: 'CH_V1_OUT', from: [220, 512], to: [165, 580], material: 'wood', speed: 1.4, gateId: 'G1' },
+      { id: 'CH_V2_OUT', from: [640, 512], to: [640, 580], material: 'wood', speed: 1.4, gateId: 'G2' },
+      { id: 'CH_V3_OUT', from: [1060, 512], to: [1115, 580], material: 'wood', speed: 1.5, gateId: 'G3' },
+      { id: 'CH_REL_OUT', from: [495, 488], to: [495, 645], material: 'stone', speed: 1.6, gateId: 'G4' }
+    ],
+    terraces: [
+      { id: 'T1', label: 'West Floodplain', x: 75, y: 548, width: 225, height: 96, vesselId: 'V1' },
+      { id: 'T2', label: 'Central Basin', x: 528, y: 548, width: 225, height: 96, vesselId: 'V2' },
+      { id: 'T3', label: 'East Floodplain', x: 980, y: 548, width: 225, height: 96, vesselId: 'V3' }
+    ],
+    mirrors: [
+      { id: 'M1', label: 'Crown Mirror M1', x: 640, y: 155, initialAngle: 45, cooldownDuration: 0.55, switchOffsetX: 50, switchOffsetY: -18, routes: { left: 'TO M2', right: 'TO M3', down: 'TO V2', blocked: 'SPLASH!' } },
+      { id: 'M2', label: 'West Mirror M2', x: 390, y: 195, initialAngle: 135, cooldownDuration: 0.55, switchOffsetX: -46, switchOffsetY: -18, routes: { left: 'TO V1', down: 'DRAIN', right: 'SPILL!', blocked: 'SPLASH!' } },
+      { id: 'M3', label: 'East Mirror M3', x: 890, y: 195, initialAngle: 90, cooldownDuration: 0.55, switchOffsetX: 46, switchOffsetY: -18, routes: { right: 'TO V3', down: 'DRAIN', left: 'SPILL!', blocked: 'SPLASH!' } }
+    ],
+    siphons: [
+      { id: 'S1', label: 'Siphon S1', x: 220, y: 305, initialModeIndex: 1, vesselId: 'V1', associatedGateId: 'G1' },
+      { id: 'S2', label: 'Siphon S2', x: 640, y: 305, initialModeIndex: 1, vesselId: 'V2', associatedGateId: 'G2' },
+      { id: 'S3', label: 'Siphon S3', x: 1060, y: 305, initialModeIndex: 1, vesselId: 'V3', associatedGateId: 'G3' }
+    ],
+    vessels: [
+      { id: 'V1', label: 'Vessel V1', x: 220, y: 432, width: 86, height: 158, capacity: 84, initialLevel: 14, targetLevel: 62, tolerance: 4, associatedGateId: 'G1' },
+      { id: 'V2', label: 'Vessel V2', x: 640, y: 432, width: 86, height: 158, capacity: 84, initialLevel: 12, targetLevel: 74, tolerance: 4, associatedGateId: 'G2' },
+      { id: 'V3', label: 'Vessel V3', x: 1060, y: 432, width: 86, height: 158, capacity: 84, initialLevel: 10, targetLevel: 55, tolerance: 4, associatedGateId: 'G3' }
+    ],
+    gates: [
+      { id: 'G1', label: 'Gate G1', kind: 'terrace', x: 298, y: 488, width: 42, height: 58, vesselId: 'V1' },
+      { id: 'G4', label: 'Storm Relief G4', kind: 'relief', x: 495, y: 485, width: 46, height: 60, vesselId: null },
+      { id: 'G2', label: 'Gate G2', kind: 'terrace', x: 718, y: 488, width: 42, height: 58, vesselId: 'V2' },
+      { id: 'G3', label: 'Gate G3', kind: 'terrace', x: 982, y: 488, width: 42, height: 58, vesselId: 'V3' }
+    ],
+    obstacles: {
+      pressureSurge: { interval: 14, duration: 5.5 },
+      channelBlockage: { channelIds: ['CH_M1_L', 'CH_M1_R'], interval: 16, duration: 6 },
+      mirrorMalfunction: { interval: 18, duration: 4 },
+      vesselLeak: { interval: 17, rate: 1.8 },
+      sideOverflow: true
+    }
+  },
+
+  8: {
+    id: 8,
+    name: 'Level 8: Precision Engineering',
+    shortName: '8 • Precision Matrix',
+    difficulty: 'Extreme',
+    theme: 'monsoon',
+    timeLimit: 108,
+    baseRainRunoff: 2.35,
+    gustInterval: 15,
+    gustDuration: 5,
+    gustExtraRunoff: 2.2,
+    rainIntensity: 1.15,
+    rainAccumulation: true,
+    completionMessage: 'Pinpoint hydraulic mastery! Four narrow targets hit within strict mechanical gate latch limits.',
+    sources: [
+      { id: 'SRC_MAIN', x: 640, y: 84, baseFlow: 9.2, speed: 1.45, label: 'High Weir' },
+      { id: 'SRC_W', x: 120, y: 150, baseFlow: 4.0, speed: 1.25, label: 'West Feed' },
+      { id: 'SRC_E', x: 1160, y: 150, baseFlow: 4.8, speed: 1.55, label: 'East Feed' }
+    ],
+    channels: [
+      { id: 'CH_MAIN', from: [640, 92], to: [640, 148], material: 'stone', speed: 1.45, sourceId: 'SRC_MAIN', targetMirrorId: 'M1' },
+      { id: 'CH_M1_L', from: [640, 148], to: [340, 182], material: 'stone', speed: 1.35, mirrorId: 'M1', mirrorDir: 'left', targetMirrorId: 'M2' },
+      { id: 'CH_M1_R', from: [640, 148], to: [940, 182], material: 'wood', speed: 1.5, mirrorId: 'M1', mirrorDir: 'right', targetMirrorId: 'M3' },
+      { id: 'CH_M1_D', from: [640, 148], to: [640, 245], material: 'stone', speed: 1.45, mirrorId: 'M1', mirrorDir: 'down', targetMirrorId: 'M4' },
+
+      { id: 'CH_W_IN', from: [120, 160], to: [340, 182], material: 'stone', speed: 1.25, sourceId: 'SRC_W', targetMirrorId: 'M2' },
+      { id: 'CH_M2_L', from: [340, 182], to: [200, 290], material: 'wood', speed: 1.3, mirrorId: 'M2', mirrorDir: 'left', targetSiphonId: 'S1' },
+      { id: 'CH_M2_R', from: [340, 182], to: [480, 290], material: 'wood', speed: 1.4, mirrorId: 'M2', mirrorDir: 'right', targetSiphonId: 'S2' },
+      { id: 'CH_M2_D', from: [340, 182], to: [340, 520], material: 'stone', speed: 1.3, mirrorId: 'M2', mirrorDir: 'down', isDrain: true },
+
+      { id: 'CH_E_IN', from: [1160, 160], to: [940, 182], material: 'wood', speed: 1.55, sourceId: 'SRC_E', targetMirrorId: 'M3' },
+      { id: 'CH_M3_L', from: [940, 182], to: [800, 290], material: 'wood', speed: 1.45, mirrorId: 'M3', mirrorDir: 'left', targetSiphonId: 'S3' },
+      { id: 'CH_M3_R', from: [940, 182], to: [1080, 290], material: 'wood', speed: 1.55, mirrorId: 'M3', mirrorDir: 'right', targetSiphonId: 'S4' },
+      { id: 'CH_M3_D', from: [940, 182], to: [940, 520], material: 'stone', speed: 1.4, mirrorId: 'M3', mirrorDir: 'down', isDrain: true },
+
+      // M4 cross-balancer sends left->S2, right->S3, down->drain
+      { id: 'CH_M4_L', from: [640, 245], to: [480, 290], material: 'stone', speed: 1.35, mirrorId: 'M4', mirrorDir: 'left', targetSiphonId: 'S2' },
+      { id: 'CH_M4_R', from: [640, 245], to: [800, 290], material: 'wood', speed: 1.45, mirrorId: 'M4', mirrorDir: 'right', targetSiphonId: 'S3' },
+      { id: 'CH_M4_D', from: [640, 245], to: [640, 490], material: 'stone', speed: 1.5, mirrorId: 'M4', mirrorDir: 'down', isDrain: true },
+
+      { id: 'CH_V1_OUT', from: [200, 512], to: [165, 580], material: 'wood', speed: 1.4, gateId: 'G1' },
+      { id: 'CH_V2_OUT', from: [480, 512], to: [450, 580], material: 'wood', speed: 1.4, gateId: 'G2' },
+      { id: 'CH_V3_OUT', from: [800, 512], to: [830, 580], material: 'wood', speed: 1.5, gateId: 'G3' },
+      { id: 'CH_V4_OUT', from: [1080, 512], to: [1115, 580], material: 'wood', speed: 1.5, gateId: 'G4' },
+      { id: 'CH_REL_OUT', from: [640, 505], to: [640, 645], material: 'stone', speed: 1.6, gateId: 'G5' }
+    ],
+    terraces: [
+      { id: 'T1', label: 'Pad 1', x: 75, y: 552, width: 195, height: 92, vesselId: 'V1' },
+      { id: 'T2', label: 'Pad 2', x: 355, y: 552, width: 195, height: 92, vesselId: 'V2' },
+      { id: 'T3', label: 'Pad 3', x: 730, y: 552, width: 195, height: 92, vesselId: 'V3' },
+      { id: 'T4', label: 'Pad 4', x: 1010, y: 552, width: 195, height: 92, vesselId: 'V4' }
+    ],
+    mirrors: [
+      { id: 'M1', label: 'Weir Mirror M1', x: 640, y: 148, initialAngle: 135, cooldownDuration: 0.6, switchOffsetX: 46, switchOffsetY: -16, routes: { left: 'TO M2', right: 'TO M3', down: 'TO M4', blocked: 'SPLASH!' } },
+      { id: 'M2', label: 'West Mirror M2', x: 340, y: 182, initialAngle: 135, cooldownDuration: 0.6, switchOffsetX: -46, switchOffsetY: -16, routes: { left: 'TO V1', right: 'TO V2', down: 'DRAIN', blocked: 'SPLASH!' } },
+      { id: 'M3', label: 'East Mirror M3', x: 940, y: 182, initialAngle: 90, cooldownDuration: 0.6, switchOffsetX: 46, switchOffsetY: -16, routes: { left: 'TO V3', right: 'TO V4', down: 'DRAIN', blocked: 'SPLASH!' } },
+      { id: 'M4', label: 'Core Mirror M4', x: 640, y: 245, initialAngle: 90, cooldownDuration: 0.6, switchOffsetX: 46, switchOffsetY: -16, routes: { left: 'TO V2', right: 'TO V3', down: 'DRAIN', blocked: 'SPLASH!' } }
+    ],
+    siphons: [
+      { id: 'S1', label: 'S1', x: 200, y: 300, initialModeIndex: 1, vesselId: 'V1', associatedGateId: 'G1' },
+      { id: 'S2', label: 'S2', x: 480, y: 300, initialModeIndex: 1, vesselId: 'V2', associatedGateId: 'G2' },
+      { id: 'S3', label: 'S3', x: 800, y: 300, initialModeIndex: 1, vesselId: 'V3', associatedGateId: 'G3' },
+      { id: 'S4', label: 'S4', x: 1080, y: 300, initialModeIndex: 1, vesselId: 'V4', associatedGateId: 'G4' }
+    ],
+    vessels: [
+      { id: 'V1', label: 'V1', x: 200, y: 426, width: 78, height: 152, capacity: 82, initialLevel: 12, targetLevel: 52, tolerance: 3.5, associatedGateId: 'G1' },
+      { id: 'V2', label: 'V2', x: 480, y: 426, width: 78, height: 152, capacity: 82, initialLevel: 10, targetLevel: 66, tolerance: 3.5, associatedGateId: 'G2' },
+      { id: 'V3', label: 'V3', x: 800, y: 426, width: 78, height: 152, capacity: 82, initialLevel: 14, targetLevel: 72, tolerance: 3.5, associatedGateId: 'G3' },
+      { id: 'V4', label: 'V4', x: 1080, y: 426, width: 78, height: 152, capacity: 82, initialLevel: 10, targetLevel: 45, tolerance: 3.5, associatedGateId: 'G4' }
+    ],
+    gates: [
+      { id: 'G1', label: 'G1', kind: 'terrace', x: 266, y: 482, width: 38, height: 54, vesselId: 'V1', maxActivations: 3 },
+      { id: 'G2', label: 'G2', kind: 'terrace', x: 546, y: 482, width: 38, height: 54, vesselId: 'V2', maxActivations: 3 },
+      { id: 'G5', label: 'Relief G5', kind: 'relief', x: 640, y: 492, width: 44, height: 58, vesselId: null },
+      { id: 'G3', label: 'G3', kind: 'terrace', x: 734, y: 482, width: 38, height: 54, vesselId: 'V3', maxActivations: 3 },
+      { id: 'G4', label: 'G4', kind: 'terrace', x: 1014, y: 482, width: 38, height: 54, vesselId: 'V4', maxActivations: 3 }
+    ],
+    obstacles: {
+      pressureSurge: { interval: 15, duration: 5 },
+      movingBarrier: { channelIds: ['CH_M4_L'], period: 10, openRatio: 0.6 },
+      channelBlockage: { channelIds: ['CH_M1_R'], interval: 18, duration: 5.5 }
+    }
