@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b4332"/>
+      <stop offset="100%" stop-color="#2d6a4f"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#48cae4"/>
+      <stop offset="100%" stop-color="#0077b6"/>
+    </linearGradient>
+    <linearGradient id="bronze" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4d58d"/>
+      <stop offset="100%" stop-color="#b07d3b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="url(#sky)" stroke="url(#bronze)" stroke-width="5"/>
+  <!-- Hills -->
+  <path d="M12 88 Q36 62 64 78 Q92 94 116 74 L116 108 Q64 128 12 108 Z" fill="#40916c"/>
+  <path d="M16 96 Q48 80 76 92 Q100 102 114 90 L114 112 Q64 126 16 112 Z" fill="#52b788"/>
+  <!-- Clepsydra Vessel -->
+  <path d="M44 34 L84 34 L78 82 Q64 90 50 82 Z" fill="#5c4033" stroke="url(#bronze)" stroke-width="3"/>
+  <!-- Water inside vessel -->
+  <path d="M47 52 Q56 48 64 52 Q72 56 81 52 L77 80 Q64 87 51 80 Z" fill="url(#water)"/>
+  <!-- Target indicator -->
+  <line x1="41" y1="48" x2="87" y2="48" stroke="#ffd166" stroke-width="3" stroke-dasharray="5 3"/>
+  <!-- Rotating Mirror Ring -->
+  <circle cx="64" cy="24" r="10" fill="#2b2d42" stroke="url(#bronze)" stroke-width="2.5"/>
+  <line x1="56" y1="16" x2="72" y2="32" stroke="#90e0ef" stroke-width="4" stroke-linecap="round"/>
+</svg>
