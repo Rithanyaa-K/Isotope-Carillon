@@ -538,3 +538,183 @@ export class GameRenderer {
       ctx.lineWidth = 3;
       this.roundRect(ctx, left - 6, top - 6, width + 12, height + 12, 22);
       ctx.stroke();
+    }
+
+    // Outer terracotta/stone vessel body
+    const jarGrad = ctx.createLinearGradient(left, top, left + width, top);
+    jarGrad.addColorStop(0, '#5e3c28');
+    jarGrad.addColorStop(0.5, '#7f5539');
+    jarGrad.addColorStop(1, '#4a2e1d');
+    ctx.fillStyle = jarGrad;
+    ctx.strokeStyle = vessel.isNearOverflow() ? '#ef476f' : '#c89b54';
+    ctx.lineWidth = vessel.isNearOverflow() ? 4 : 3;
+    this.roundRect(ctx, left, top, width, height, 18);
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner dark glass clepsydra viewing chamber
+    ctx.save();
+    this.roundRect(ctx, left + innerPad, top + innerPad, innerW, innerH, 10);
+    ctx.fillStyle = '#0e1d26';
+    ctx.fill();
+    ctx.clip();
+
+    // Target zone glowing band inside meter
+    const targetTopY = top + innerPad + innerH * (1 - band.max / capacity);
+    const targetBotY = top + innerPad + innerH * (1 - band.min / capacity);
+    ctx.fillStyle = vessel.isInTargetZone()
+      ? 'rgba(110, 231, 183, 0.34)'
+      : 'rgba(255, 209, 102, 0.22)';
+    ctx.fillRect(left + innerPad, targetTopY, innerW, targetBotY - targetTopY);
+
+    // Animated sloshing water fill
+    if (waterH > 0.5) {
+      const surfaceY = top + innerPad + innerH - waterH;
+      const wGrad = ctx.createLinearGradient(0, surfaceY, 0, top + innerPad + innerH);
+      if (vessel.isNearOverflow()) {
+        wGrad.addColorStop(0, '#ff758f');
+        wGrad.addColorStop(1, '#c9184a');
+      } else if (vessel.isInTargetZone()) {
+        wGrad.addColorStop(0, '#72efdd');
+        wGrad.addColorStop(1, '#2a9d8f');
+      } else {
+        wGrad.addColorStop(0, '#48cae4');
+        wGrad.addColorStop(1, '#023e8a');
+      }
+
+      ctx.fillStyle = wGrad;
+      ctx.beginPath();
+      ctx.moveTo(left + innerPad, top + innerPad + innerH + 10);
+      ctx.lineTo(left + innerPad, surfaceY);
+      for (let wx = 0; wx <= innerW; wx += 6) {
+        const wave = Math.sin(vessel.wavePhase + wx * 0.12) * 3;
+        ctx.lineTo(left + innerPad + wx, surfaceY + wave);
+      }
+      ctx.lineTo(left + innerPad + innerW, top + innerPad + innerH + 10);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Graduated clepsydra scale lines (20, 40, 60, 80%)
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 1;
+    for (let pct = 20; pct <= 80; pct += 20) {
+      const ty = top + innerPad + innerH * (1 - pct / 100);
+      ctx.beginPath();
+      ctx.moveTo(left + innerPad, ty);
+      ctx.lineTo(left + innerPad + 16, ty);
+      ctx.stroke();
+    }
+
+    // Exact target center line
+    const exactTargetY = top + innerPad + innerH * (1 - vessel.targetLevel / capacity);
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 3]);
+    ctx.beginPath();
+    ctx.moveTo(left + innerPad, exactTargetY);
+    ctx.lineTo(left + innerPad + innerW, exactTargetY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Danger overflow threshold line (90%)
+    const dangerY = top + innerPad + innerH * 0.1;
+    ctx.strokeStyle = 'rgba(239, 71, 111, 0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(left + innerPad, dangerY);
+    ctx.lineTo(left + innerPad + innerW, dangerY);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Target arrow pointer on side of vessel
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.moveTo(left - 2, exactTargetY);
+    ctx.lineTo(left - 12, exactTargetY - 6);
+    ctx.lineTo(left - 12, exactTargetY + 6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Vessel numeric status pill below jar
+    let statusText = `${Math.round(level)}% / ${vessel.targetLevel}%`;
+    let statusColor = '#f2f5ef';
+    if (vessel.deliveryState === 'irrigated') {
+      statusText = 'IRRIGATED ✓';
+      statusColor = '#6ee7b7';
+    } else if (vessel.deliveryState === 'irrigating') {
+      statusText = 'TRANSFERRING...';
+      statusColor = '#72efdd';
+    } else if (vessel.isNearOverflow()) {
+      statusText = `DANGER ${Math.round(level)}%`;
+      statusColor = '#ff758f';
+    } else if (vessel.isInTargetZone()) {
+      statusText = `OPEN GATE! (${Math.round(level)}%)`;
+      statusColor = '#ffd166';
+    }
+
+    ctx.fillStyle = 'rgba(10, 22, 18, 0.9)';
+    this.roundRect(ctx, x - 62, top + height + 8, 124, 24, 8);
+    ctx.fill();
+    ctx.fillStyle = statusColor;
+    ctx.font = '800 11.5px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(statusText, x, top + height + 20);
+
+    // Temporary feedback badge
+    if (vessel.feedbackTimer > 0 && vessel.feedbackText) {
+      ctx.fillStyle = 'rgba(13, 27, 22, 0.92)';
+      this.roundRect(ctx, x - 52, top - 28, 104, 20, 7);
+      ctx.fill();
+      ctx.fillStyle = '#ffd166';
+      ctx.font = '800 11px "Segoe UI", sans-serif';
+      ctx.fillText(vessel.feedbackText, x, top - 18);
+    }
+
+    // Sequence order badge (#1, #2...) or Leak badge
+    if (vessel.sequenceOrder) {
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.arc(left + width - 4, top + 4, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#11221c';
+      ctx.font = '900 11px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`#${vessel.sequenceOrder}`, left + width - 4, top + 4);
+    }
+
+    if (vessel.leakActive) {
+      ctx.strokeStyle = '#72efdd';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(left + width - 10, y + 6);
+      ctx.lineTo(left + width - 2, y + 16);
+      ctx.lineTo(left + width - 8, y + 26);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(239, 71, 111, 0.92)';
+      this.roundRect(ctx, x - 44, top - 24, 88, 18, 6);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 10px "Segoe UI", sans-serif';
+      ctx.fillText('LEAK! (Click)', x, top - 15);
+    }
+
+    ctx.restore();
+  }
+
+  drawGate(ctx, gate, interaction) {
+    const isSelected = interaction.selectedId === gate.id;
+    const isHovered = interaction.hoverId === gate.id;
+    const { x, y, width, height, openProgress, isOpen, kind } = gate;
+    const left = x - width / 2;
+    const top = y - height / 2;
+
+    ctx.save();
+
+    if (isSelected || isHovered) {
+      ctx.strokeStyle = isSelected ? '#ffd166' : 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 3;
