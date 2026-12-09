@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="Terrace-Sluice Clepsydra — A 10-level 2D hillside irrigation simulation puzzle game built with HTML5 Canvas and JavaScript." />
+  <title>Terrace-Sluice Clepsydra</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/images/emblem.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Live HUD -->
+    <header id="hud-top" class="hud-top hidden" aria-label="Game Status HUD">
+      <div class="hud-group hud-identity">
+        <div class="hud-pill hud-level">
+          <span class="hud-label">LEVEL</span>
+          <span id="hud-level-value" class="hud-value">1 / 10</span>
+        </div>
+        <div class="hud-pill hud-difficulty">
+          <span class="hud-label">DIFFICULTY</span>
+          <span id="hud-diff-value" class="hud-value">Easy</span>
+        </div>
+        <div class="hud-pill hud-timer">
+          <span class="hud-label">TIME</span>
+          <span id="hud-time-value" class="hud-value">02:00</span>
+        </div>
+        <div class="hud-pill hud-score">
+          <span class="hud-label">SCORE • STARS</span>
+          <span id="hud-score-value" class="hud-value">0 • ★★★</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-telemetry">
+        <!-- Dynamic Vessel Meters (1 to 5 vessels) -->
+        <div id="hud-vessels-container" class="hud-vessels-container"></div>
+
+        <div class="hud-pill">
+          <span class="hud-label">FLOW</span>
+          <span id="hud-flow-value" class="hud-value">5.5%/s</span>
+        </div>
+
+        <div class="hud-pill" id="hud-pressure-pill">
+          <span class="hud-label">PRESSURE</span>
+          <span id="hud-pressure-value" class="hud-value">30 kPa</span>
+        </div>
+
+        <div class="hud-pill">
+          <span class="hud-label">RAIN</span>
+          <span id="hud-rain-value" class="hud-value">Light</span>
+        </div>
+
+        <div class="hud-pill hud-mirror">
+          <span class="hud-label">MIRRORS</span>
+          <span id="hud-mirror-value" class="hud-value">—</span>
+        </div>
+
+        <div class="hud-pill hud-gates">
+          <span class="hud-label">GATES</span>
+          <span id="hud-gates-value" class="hud-value">—</span>
+        </div>
+
+        <div class="hud-pill hud-obstacles">
+          <span class="hud-label">OBSTACLES</span>
+          <span id="hud-obstacles-value" class="hud-value">None</span>
