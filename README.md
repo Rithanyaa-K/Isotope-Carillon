@@ -93,3 +93,50 @@ terrace-sluice-clepsydra/
         ├── ObstacleManager.js
         ├── ProgressionManager.js
         ├── ScoreManager.js
+        └── WaterPhysics.js
+```
+
+---
+
+## Running Locally
+
+Because the project uses native ES Modules (`<script type="module">`), serve the directory over a local HTTP server:
+
+```bash
+# Option 1: Python 3
+python -m http.server 8080
+
+# Option 2: Node.js (npx serve)
+npx serve -l 8080 .
+```
+
+Then open `http://localhost:8080` in your browser.
+
+---
+
+## GitHub Setup
+
+```bash
+git init
+git add .
+git commit -m "Upgrade Terrace-Sluice Clepsydra to 10-level simulation campaign"
+git branch -M main
+git remote add origin https://github.com/<your-username>/terrace-sluice-clepsydra.git
+git push -u origin main
+```
+
+---
+
+## Deployment
+
+### Deploy to Vercel (GitHub Integration or CLI)
+1. Push this repository to GitHub.
+2. In [Vercel](https://vercel.com), click **Add New Project** and import `terrace-sluice-clepsydra`.
+3. Keep Framework Preset as **Other** (no build command required, output directory `.`).
+4. Click **Deploy** (or run `npx vercel --prod`).
+
+### Deploy to Render (Static Site)
+1. Push the repository to GitHub.
+2. In Render Dashboard, select **New +** → **Static Site** and connect `terrace-sluice-clepsydra`.
+3. Set **Build Command** to *(blank)* and **Publish Directory** to `.`.
+4. Click **Create Static Site**.
