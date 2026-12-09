@@ -113,3 +113,112 @@ export class ControlsManager {
     return null;
   }
 
+  onPointerMove(e) {
+    if (this.game.state !== 'PLAYING' || !this.game.sim) {
+      this.canvas.style.cursor = 'default';
+      return;
+    }
+    const { x, y } = this.toLogicalCoords(e.clientX, e.clientY);
+    const hit = this.findHitEntity(this.game.sim, x, y);
+    this.hoverId = hit ? hit.id : null;
+    this.canvas.style.cursor = hit ? 'pointer' : 'default';
+  }
+
+  onPointerLeave() {
+    this.hoverId = null;
+    this.canvas.style.cursor = 'default';
+  }
+
+  onPointerDown(e) {
+    if (this.game.state !== 'PLAYING' || !this.game.sim) return;
+    this.canvas.focus();
+    const { x, y } = this.toLogicalCoords(e.clientX, e.clientY);
+
+    // Check if clicking a blocked channel to clear debris
+    if (ObstacleManager.tryClearChannelAt(this.game.sim, x, y)) {
+      this.game.sound.playSiphonCycle(1.1);
+      return;
+    }
+
+    const hit = this.findHitEntity(this.game.sim, x, y);
+    if (!hit) return;
+
+    if (hit.type === 'vessel') {
+      if (hit.leakActive && hit.patchLeak()) {
+        this.game.sound.playSiphonCycle(1.3);
+        addCallout(this.game.sim, hit.x, hit.y - hit.height / 2 - 10, `${hit.id} Leak Patched!`, '#6ee7b7');
+      }
+      const gate = this.game.sim.gates.find((g) => g.id === hit.associatedGateId);
+      if (gate) {
+        this.selectedId = gate.id;
+      }
+      return;
+    }
+
+    this.selectedId = hit.id;
+    this.game.activateEntity(hit);
+  }
+
+  onKeyDown(e) {
+    const key = e.key;
+    const state = this.game.state;
+
+    if (key === 'Escape') {
+      e.preventDefault();
+      if (state === 'PLAYING') {
+        this.game.setState('PAUSED');
+      } else if (state === 'PAUSED') {
+        this.game.setState('PLAYING');
+      } else if (state === 'TUTORIAL') {
+        this.game.closeTutorial();
+      }
+      return;
+    }
+
+    if (key === 'm' || key === 'M') {
+      this.game.toggleMute();
+      return;
+    }
+
+    if (key === 'r' || key === 'R') {
+      if (state === 'PLAYING' || state === 'PAUSED' || state === 'LEVEL_COMPLETE' || state === 'GAME_OVER') {
+        e.preventDefault();
+        this.game.restartLevel();
+      }
+      return;
+    }
+
+    if (state !== 'PLAYING' || !this.game.sim) return;
+    const sim = this.game.sim;
+
+    if (key === 'Tab') {
+      e.preventDefault();
+      this.cycleSelection(sim, e.shiftKey ? -1 : 1);
+      return;
+    }
+
+    if (key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown') {
+      e.preventDefault();
+      this.navigateSpatial(sim, key);
+      return;
+    }
+
+    if (key === 'Enter') {
+      e.preventDefault();
+      const selected = this.getSelectedEntity(sim);
+      if (selected) this.game.activateEntity(selected);
+      return;
+    }
+
+    if (key === ' ') {
+      e.preventDefault();
+      this.game.activateSelectedGate();
+      return;
+    }
+
+    if (key === 'e' || key === 'E') {
+      e.preventDefault();
+      this.game.activateSelectedMirror();
+    }
+  }
+}
