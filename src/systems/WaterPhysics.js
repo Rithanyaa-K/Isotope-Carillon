@@ -258,3 +258,133 @@ export function stepSimulation(sim, dt, callbacks = {}) {
 
   const reliefDampening = openReliefCount > 0 ? 0.84 : 1.0;
 
+  // Update Siphons
+  let totalFlow = 0;
+  for (const siphon of sim.siphons) {
+    const input = sim.siphonInputs?.[siphon.id] ?? 0;
+    siphon.update(dt, input, reliefDampening);
+    totalFlow += siphon.actualDripRate;
+  }
+  sim.totalFlowRate = totalFlow;
+
+  // Conservation tracking
+  const rainInflow = sim.definition.rainAccumulation ? sim.rainfallIntensity * 0.55 : 0;
+  sim.waterBudget.inflow += (totalFlow + rainInflow * sim.vessels.length) * dt;
+  sim.waterBudget.spilled += spilledFlow * dt;
+  sim.waterBudget.drained += drainedFlow * dt;
+
+  // Update Side Overflow channel if enabled
+  if (sim.obstacleState?.sideOverflow) {
+    const sideGain = spilledFlow * 0.55;
+    const sideRelief = openReliefCount * 11 + drainedFlow * 0.6;
+    sim.sideOverflowLevel = Math.max(
+      0,
+      Math.min(100, sim.sideOverflowLevel + (sideGain - sideRelief) * dt)
+    );
+    if (sim.sideOverflowLevel >= 95) {
+      runoffDelta += 3.5;
+    }
+  }
+
+  // Update Vessels
+  for (const vessel of sim.vessels) {
+    const siphon = sim.siphons.find((s) => s.vesselId === vessel.id);
+    const gate = sim.gates.find((g) => g.id === vessel.associatedGateId);
+    const inflow = (siphon ? siphon.actualDripRate : 0) + (vessel.deliveryState === 'filling' ? rainInflow : 0);
+    vessel.fillRate = inflow;
+
+    if (vessel.deliveryState === 'irrigating') {
+      const drainRate = 24;
+      const before = vessel.level;
+      vessel.level = Math.max(8, vessel.level - drainRate * dt);
+      sim.waterBudget.delivered += Math.max(0, before - vessel.level);
+      vessel.terraceFill = Math.min(100, vessel.terraceFill + 52 * dt);
+
+      if (vessel.terraceFill >= 100) {
+        vessel.deliveryState = 'irrigated';
+        vessel.leakActive = false;
+        vessel.leakRate = 0;
+        vessel.setFeedback('IRRIGATED ✓', 2.4);
+        if (gate) gate.setOpen(false);
+        sim.runoffPressure = Math.max(0, sim.runoffPressure - 16);
+        addCallout(sim, vessel.x, vessel.y - vessel.height / 2 - 14, `${vessel.label} Irrigated!`, '#6ee7b7');
+        emit('onTerraceIrrigated', { vessel });
+      }
+    } else {
+      let netDelta = inflow;
+
+      if (vessel.leakActive && vessel.level > 2) {
+        const leakAmount = Math.min(vessel.level, vessel.leakRate * dt);
+        vessel.level -= leakAmount;
+        vessel.totalLeaked += leakAmount;
+        sim.waterBudget.leaked += leakAmount;
+        sim.runoffPressure += vessel.leakRate * 0.45 * dt;
+      }
+
+      if (gate && gate.isOpen) {
+        if (vessel.deliveryState === 'irrigated') {
+          netDelta -= 24;
+        } else {
+          netDelta -= 18;
+          sim.runoffPressure += 4.2 * dt;
+          sim.waterBudget.spilled += 10 * dt;
+        }
+      }
+
+      vessel.level = Math.max(0, vessel.level + netDelta * dt);
+
+      if (vessel.level >= vessel.capacity) {
+        vessel.level = vessel.capacity;
+        vessel.deliveryState = 'overflowed';
+        sim.overflowTriggered = true;
+        sim.runoffPressure = 100;
+        ScoreManager.addPenalty(sim, 250, 'overflow');
+        sim.gameOverReason = `${vessel.label} overflowed beyond its ${vessel.capacity}% capacity!`;
+        addCallout(sim, vessel.x, vessel.y - vessel.height / 2, 'OVERFLOW!', '#ef476f');
+        emit('onOverflow', { vessel });
+        return;
+      }
+    }
+
+    vessel.updateVisuals(dt);
+  }
+
+  // Update Monsoon Runoff Pressure
+  const gustBonus = sim.gustActive ? gustExtraRunoff : 0;
+  sim.runoffPressure = Math.max(
+    0,
+    Math.min(100, sim.runoffPressure + (baseRainRunoff + gustBonus + runoffDelta) * dt)
+  );
+
+  if (sim.runoffPressure >= 100) {
+    sim.overflowTriggered = true;
+    ScoreManager.addPenalty(sim, 250, 'overflow');
+    sim.gameOverReason = 'Monsoon runoff pressure breached the hillside embankments!';
+    addCallout(sim, 640, 260, 'RUNOFF BREACH!', '#ef476f');
+    emit('onOverflow', { vessel: null });
+    return;
+  }
+
+  // Check if any incomplete terrace gate exhausted its limited activations
+  for (const gate of sim.gates) {
+    if (gate.kind === 'terrace' && gate.isExhausted() && !gate.isOpen) {
+      const v = sim.vessels.find((vv) => vv.id === gate.vesselId);
+      if (v && v.deliveryState === 'filling') {
+        sim.gameOverReason = `${gate.label} ran out of gate activations before irrigating ${v.label}!`;
+        emit('onGameOver', { reason: sim.gameOverReason });
+        return;
+      }
+    }
+  }
+
+  // Warning audio tick
+  const anyVesselNearOverflow = sim.vessels.some(
+    (v) => v.isNearOverflow() && v.deliveryState !== 'irrigating'
+  );
+  if (anyVesselNearOverflow || sim.runoffPressure >= 82) {
+    emit('onWarningTick', { runoff: sim.runoffPressure });
+  }
+
+  // Check Level Complete
+  if (sim.vessels.every((v) => v.deliveryState === 'irrigated')) {
+    const summary = ScoreManager.finalizeLevelScore(sim);
