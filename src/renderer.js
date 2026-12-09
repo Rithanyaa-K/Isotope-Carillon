@@ -358,3 +358,183 @@ export class GameRenderer {
       };
       const [vx, vy] = vecMap[dir];
       ctx.save();
+      ctx.strokeStyle = dir === 'blocked' ? '#ef476f' : '#72efdd';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(mirror.x, mirror.y);
+      ctx.lineTo(mirror.x + vx, mirror.y + vy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Selection / hover halo
+    if (isSelected || isHovered) {
+      ctx.strokeStyle = isSelected ? '#ffd166' : 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = isSelected ? 3.5 : 2;
+      ctx.beginPath();
+      ctx.arc(mirror.x, mirror.y, mirror.radius + 9, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Astrolabe outer bronze ring with 45° notches
+    ctx.fillStyle = 'rgba(23, 33, 43, 0.88)';
+    ctx.strokeStyle = '#c89b54';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(mirror.x, mirror.y, mirror.radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    for (let deg = 0; deg < 360; deg += 45) {
+      const rad = (deg * Math.PI) / 180;
+      const x1 = mirror.x + Math.cos(rad) * (mirror.radius - 6);
+      const y1 = mirror.y + Math.sin(rad) * (mirror.radius - 6);
+      const x2 = mirror.x + Math.cos(rad) * mirror.radius;
+      const y2 = mirror.y + Math.sin(rad) * mirror.radius;
+      ctx.strokeStyle = 'rgba(255, 209, 102, 0.6)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    // Rotating bronze-and-jade mirror plate
+    ctx.save();
+    ctx.translate(mirror.x, mirror.y);
+    ctx.rotate((mirror.visualAngle * Math.PI) / 180);
+
+    ctx.fillStyle = '#8d5b34';
+    this.roundRect(ctx, -mirror.radius + 4, -6, (mirror.radius - 4) * 2, 12, 5);
+    ctx.fill();
+
+    // Reflective polished crystal strip
+    const bladeGrad = ctx.createLinearGradient(-mirror.radius, 0, mirror.radius, 0);
+    bladeGrad.addColorStop(0, '#48cae4');
+    bladeGrad.addColorStop(0.5, '#caf0f8');
+    bladeGrad.addColorStop(1, '#48cae4');
+    ctx.fillStyle = bladeGrad;
+    this.roundRect(ctx, -mirror.radius + 6, -3.5, (mirror.radius - 6) * 2, 7, 3);
+    ctx.fill();
+
+    // Center brass pivot
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Attached Interactive Switch Lever
+    const sx = mirror.x + mirror.switchOffsetX;
+    const sy = mirror.y + mirror.switchOffsetY;
+    ctx.strokeStyle = '#b07d3b';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(mirror.x, mirror.y);
+    ctx.lineTo(sx, sy);
+    ctx.stroke();
+
+    ctx.fillStyle = mirror.isJammed() ? '#ef476f' : isHovered || isSelected ? '#ffd166' : '#264653';
+    ctx.strokeStyle = '#c89b54';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cooldown ring on switch
+    if (mirror.cooldownDuration > 0 && mirror.cooldownTimer > 0) {
+      const ratio = mirror.cooldownTimer / mirror.cooldownDuration;
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 17, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = isHovered || isSelected ? '#14241e' : '#f2f5ef';
+    ctx.font = '800 10px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(mirror.isJammed() ? 'JAM' : '45°', sx, sy);
+
+    // Angle & Route Badge
+    ctx.fillStyle = 'rgba(13, 27, 22, 0.88)';
+    this.roundRect(ctx, mirror.x - 46, mirror.y + mirror.radius + 6, 92, 20, 7);
+    ctx.fill();
+    ctx.fillStyle = mirror.isJammed() ? '#ff758f' : dir === 'blocked' ? '#ff758f' : '#ffd166';
+    ctx.font = '700 11px "Segoe UI", sans-serif';
+    ctx.fillText(
+      mirror.isJammed() ? `${mirror.id}: JAMMED!` : `${mirror.angle}° • ${mirror.getRouteLabel()}`,
+      mirror.x,
+      mirror.y + mirror.radius + 16
+    );
+
+    ctx.restore();
+  }
+
+  drawSiphon(ctx, siphon, interaction) {
+    const isSelected = interaction.selectedId === siphon.id;
+    const isHovered = interaction.hoverId === siphon.id;
+
+    ctx.save();
+
+    if (isSelected || isHovered) {
+      ctx.strokeStyle = isSelected ? '#ffd166' : 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = isSelected ? 3.5 : 2;
+      ctx.beginPath();
+      ctx.arc(siphon.x, siphon.y, siphon.radius + 8, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Curved copper/bamboo siphon housing
+    ctx.fillStyle = '#9c6644';
+    ctx.strokeStyle = '#ddb892';
+    ctx.lineWidth = 2.5;
+    this.roundRect(ctx, siphon.x - 22, siphon.y - 16, 44, 28, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Nozzle drip spout
+    ctx.fillStyle = '#7f5539';
+    ctx.fillRect(siphon.x - 6, siphon.y + 10, 12, 12);
+
+    // Valve wheel indicator
+    ctx.fillStyle = siphon.mode.color;
+    ctx.beginPath();
+    ctx.arc(siphon.x, siphon.y - 2, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Label pill
+    ctx.fillStyle = 'rgba(12, 24, 20, 0.88)';
+    this.roundRect(ctx, siphon.x - 42, siphon.y - 44, 84, 21, 7);
+    ctx.fill();
+    ctx.fillStyle = siphon.mode.color;
+    ctx.font = '800 11px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`SIPHON: ${siphon.mode.name}`, siphon.x, siphon.y - 33.5);
+
+    ctx.restore();
+  }
+
+  drawVessel(ctx, vessel, interaction) {
+    const isSelected = interaction.selectedId === vessel.id;
+    const isHovered = interaction.hoverId === vessel.id;
+    const { x, y, width, height, level, capacity } = vessel;
+    const left = x - width / 2;
+    const top = y - height / 2;
+    const innerPad = 10;
+    const innerH = height - innerPad * 2;
+    const innerW = width - innerPad * 2;
+    const waterH = (level / capacity) * innerH;
+    const band = vessel.getTargetBand();
+
+    ctx.save();
+
+    if (isSelected || isHovered) {
+      ctx.strokeStyle = isSelected ? '#ffd166' : 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = 3;
+      this.roundRect(ctx, left - 6, top - 6, width + 12, height + 12, 22);
+      ctx.stroke();
