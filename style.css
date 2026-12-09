@@ -398,3 +398,163 @@ kbd {
   font-weight: 800;
 }
 
+.prog-stars {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(20px, 2.8vw, 30px);
+  letter-spacing: 0.03em;
+  color: #fff;
+}
+
+h2 {
+  margin: 6px 0;
+  font-size: clamp(19px, 2.4vw, 26px);
+}
+
+h3 {
+  margin: 0 0 6px;
+  font-size: 14.5px;
+  color: var(--gold);
+}
+
+.menu-tagline {
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin: 0 0 14px;
+  font-size: 13.5px;
+}
+
+/* 10-LEVEL GRID */
+.level-select-grid-10 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.level-card {
+  text-align: left;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.045);
+  color: var(--text-main);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.level-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgba(200, 155, 84, 0.7);
+}
+
+.level-card.selected {
+  border-color: var(--gold);
+  background: rgba(67, 170, 139, 0.22);
+  box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.45);
+}
+
+.level-card.locked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+}
+
+.level-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+
+.level-card strong {
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+
+.level-card small {
+  color: var(--text-muted);
+  font-size: 10.5px;
+}
+
+.level-card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  margin-top: auto;
+  padding-top: 3px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.level-stars {
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.level-best {
+  color: var(--emerald-bright);
+  font-weight: 700;
+}
+
+.level-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(67, 170, 139, 0.24);
+  border: 1px solid var(--emerald);
+  color: var(--emerald-bright);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.level-badge.hard {
+  background: rgba(247, 127, 0, 0.22);
+  border-color: var(--critical);
+  color: var(--gold);
+}
+
+.level-badge.legendary {
+  background: rgba(239, 71, 111, 0.26);
+  border-color: var(--danger);
+  color: #ffb3c6;
+}
+
+.level-badge.success {
+  background: rgba(67, 170, 139, 0.25);
+  border-color: var(--emerald-bright);
+  color: var(--emerald-bright);
+}
+
+.level-badge.danger {
+  background: rgba(239, 71, 111, 0.25);
+  border-color: var(--danger);
+  color: #ffb3c6;
+}
+
+/* BUTTONS & STARS */
+.menu-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.menu-buttons.vertical {
+  flex-direction: column;
+}
+
+.btn {
+  padding: 10px 18px;
+  border-radius: 11px;
+  border: 1px solid transparent;
