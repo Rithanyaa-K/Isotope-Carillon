@@ -1,0 +1,120 @@
+:root {
+  --bg-deep: #11221c;
+  --bg-panel: rgba(16, 34, 28, 0.9);
+  --bg-card: rgba(20, 41, 34, 0.95);
+  --border-bronze: #c89b54;
+  --border-soft: rgba(200, 155, 84, 0.35);
+  --text-main: #f2f5ef;
+  --text-muted: #b5c7bd;
+  --emerald: #43aa8b;
+  --emerald-bright: #6ee7b7;
+  --water-light: #72efdd;
+  --water-mid: #00b4d8;
+  --water-deep: #0077b6;
+  --gold: #ffd166;
+  --warning: #f7c948;
+  --critical: #f77f00;
+  --danger: #ef476f;
+  --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #1d3a2f 0%, #0d1915 100%);
+  color: var(--text-main);
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+}
+
+/* TOP HUD */
+.hud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 12px;
+  background: linear-gradient(180deg, rgba(13, 27, 22, 0.96), rgba(16, 35, 29, 0.92));
+  border-bottom: 1px solid var(--border-soft);
+  z-index: 20;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hud-pill,
+.hud-meter-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9px;
+  padding: 4px 8px;
+  display: flex;
+  flex-direction: column;
+  min-width: 66px;
+}
+
+.hud-vessels-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hud-vessel-mini {
+  min-width: 104px;
+}
+
+.hud-meter-card.hud-runoff-card {
+  min-width: 118px;
+}
+
+.meter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.hud-label {
+  font-size: 9px;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.hud-value {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
