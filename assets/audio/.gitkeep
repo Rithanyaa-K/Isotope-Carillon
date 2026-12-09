@@ -1,0 +1,2 @@
+# Audio assets are synthesized in real time via Web Audio API in src/audio.js.
+# Place any optional custom .wav/.ogg overrides here.
