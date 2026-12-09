@@ -163,3 +163,165 @@ export class UIManager {
         </div>
         <div class="meter-track">
           <div class="meter-target-band" style="left:${leftPct}%;width:${widthPct}%"></div>
+          <div class="meter-fill" data-role="fill"></div>
+        </div>
+      `;
+      this.elVesselsContainer.appendChild(card);
+      this.vesselCardCache.set(vessel.id, {
+        text: card.querySelector('[data-role="text"]'),
+        fill: card.querySelector('[data-role="fill"]')
+      });
+    }
+  }
+
+  applySeverityClass(el, severity, prefix = 'status-') {
+    el.classList.remove(`${prefix}safe`, `${prefix}warning`, `${prefix}critical`, `${prefix}danger`);
+    el.classList.add(`${prefix}${severity}`);
+  }
+
+  updateHUD(sim, selectedEntity) {
+    if (!sim) return;
+
+    this.ensureVesselMeters(sim);
+
+    this.elLevel.textContent = `${sim.levelNum} / ${TOTAL_LEVELS}`;
+    this.elDiff.textContent = sim.definition.difficulty;
+    this.elTime.textContent = this.formatTime(sim.timeRemaining);
+    const starPreview = this.formatStars(ScoreManager.previewStars(sim));
+    this.elScore.textContent = `${sim.score} • ${starPreview}`;
+    this.elFlow.textContent = `${sim.totalFlowRate.toFixed(1)}%/s`;
+
+    // Vessels
+    for (const vessel of sim.vessels) {
+      const refs = this.vesselCardCache.get(vessel.id);
+      if (!refs) continue;
+      const fillPct = Math.max(0, Math.min(100, (vessel.level / vessel.capacity) * 100));
+      const sev = vessel.getSeverity();
+
+      refs.text.textContent =
+        vessel.deliveryState === 'irrigated'
+          ? 'OK ✓'
+          : `${Math.round(vessel.level)}/${vessel.targetLevel}`;
+      refs.fill.style.width = `${fillPct}%`;
+      this.applySeverityClass(refs.text, sev, 'status-');
+      this.applySeverityClass(refs.fill, vessel.isInTargetZone() ? 'safe' : sev, 'fill-');
+    }
+
+    // Water pressure
+    const pressure = Math.round(sim.waterPressure ?? 30);
+    const pSev = pressure >= 82 ? 'danger' : pressure >= 65 ? 'critical' : pressure >= 48 ? 'warning' : 'safe';
+    this.elPressure.textContent = `${pressure} kPa`;
+    this.applySeverityClass(this.elPressure, pSev, 'status-');
+
+    // Rainfall
+    const rain = sim.rainfallIntensity ?? 0.2;
+    const rainLabel = rain >= 1.3 ? 'Severe' : rain >= 0.9 ? 'Heavy' : rain >= 0.4 ? 'Moderate' : 'Calm';
+    this.elRain.textContent = `${rainLabel} (${Math.round(rain * 100)}%)`;
+
+    // Mirrors
+    if (sim.mirrors.length === 0) {
+      this.elMirror.textContent = 'None (L1)';
+    } else if (selectedEntity && selectedEntity.type === 'mirror') {
+      this.elMirror.textContent = `${selectedEntity.id}:${selectedEntity.angle}°`;
+    } else {
+      this.elMirror.textContent = sim.mirrors.slice(0, 3).map((m) => `${m.id}:${m.angle}°`).join(' ');
+    }
+
+    // Gate Status
+    const openGates = sim.gates.filter((g) => g.isOpen).map((g) => g.id);
+    const jammedGates = sim.gates.filter((g) => g.isBroken()).map((g) => g.id);
+    if (jammedGates.length > 0) {
+      this.elGates.textContent = `JAM: ${jammedGates.join(',')}`;
+      this.applySeverityClass(this.elGates, 'danger', 'status-');
+    } else {
+      this.elGates.textContent = openGates.length > 0 ? `OPEN: ${openGates.join(',')}` : 'All Shut';
+      this.applySeverityClass(this.elGates, 'safe', 'status-');
+    }
+
+    // Active Obstacles
+    const activeObs = ObstacleManager.getActiveObstacleLabels(sim);
+    this.elObstacles.textContent = activeObs.length > 0 ? activeObs.slice(0, 2).join(' • ') : 'Clear';
+    this.applySeverityClass(
+      this.elObstacles,
+      activeObs.length > 0 ? 'critical' : 'safe',
+      'status-'
+    );
+
+    // Runoff Pressure
+    const runoffPct = Math.round(sim.runoffPressure);
+    const rSev = runoffPct >= 82 ? 'danger' : runoffPct >= 65 ? 'critical' : runoffPct >= 45 ? 'warning' : 'safe';
+    this.runoffText.textContent = `${runoffPct}%`;
+    this.runoffFill.style.width = `${runoffPct}%`;
+    this.applySeverityClass(this.runoffText, rSev, 'status-');
+
+    // Warning banner
+    const criticalVessel = sim.vessels.find(
+      (v) => v.isNearOverflow() && v.deliveryState !== 'irrigating'
+    );
+    const criticalRunoff = sim.runoffPressure >= 80;
+
+    if (criticalVessel) {
+      this.overflowBanner.classList.remove('hidden');
+      this.overflowBannerText.textContent = `OVERFLOW DANGER — ${criticalVessel.label} at ${Math.round(criticalVessel.level)}/${criticalVessel.capacity}!`;
+    } else if (criticalRunoff) {
+      this.overflowBanner.classList.remove('hidden');
+      this.overflowBannerText.textContent = `MONSOON RUNOFF CRITICAL (${runoffPct}%) — Open Relief Gate or Route to Drain!`;
+    } else {
+      this.overflowBanner.classList.add('hidden');
+    }
+  }
+
+  renderStats(container, rows) {
+    container.innerHTML = rows
+      .map(
+        (r) => `
+        <div class="stat-box">
+          <span>${r.label}</span>
+          <strong>${r.value}</strong>
+        </div>`
+      )
+      .join('');
+  }
+
+  showLevelComplete(sim, summary, unlockInfo = {}) {
+    this.completeStars.textContent = this.formatStars(summary.stars);
+    this.completeTitle.textContent = `Level ${sim.levelNum} Complete!`;
+    this.completeSubtitle.textContent = sim.definition.completionMessage;
+
+    if (unlockInfo.newlyUnlocked) {
+      this.unlockNotice.textContent = `🔓 Level ${unlockInfo.newlyUnlocked} Unlocked!`;
+      this.unlockNotice.classList.remove('hidden');
+    } else {
+      this.unlockNotice.classList.add('hidden');
+    }
+
+    this.renderStats(this.completeStats, [
+      { label: 'Total Level Score', value: summary.score },
+      { label: 'Time + Runoff Bonus', value: `+${summary.timeBonus + summary.runoffBonus}` },
+      { label: 'Zero-Overflow & Efficiency', value: `+${summary.zeroOverflowBonus + summary.noLeakBonus + summary.efficiencyBonus}` },
+      { label: 'Penalties', value: `-${summary.penalties}` }
+    ]);
+
+    document.getElementById('btn-next-level').classList.toggle('hidden', sim.levelNum >= TOTAL_LEVELS);
+  }
+
+  showGameOver(sim, reason) {
+    this.gameoverReason.textContent = reason;
+    this.renderStats(this.gameoverStats, [
+      { label: 'Level', value: `Level ${sim.levelNum} (${sim.definition.difficulty})` },
+      { label: 'Current Score', value: sim.score },
+      { label: 'Time Remaining', value: this.formatTime(sim.timeRemaining) },
+      { label: 'Runoff Pressure', value: `${Math.round(sim.runoffPressure)}%` }
+    ]);
+  }
+
+  showGameComplete(sim, summary, progression) {
+    this.finalStars.textContent = this.formatStars(summary.stars);
+    this.renderStats(this.finalStats, [
+      { label: 'Level 10 Score', value: summary.score },
+      { label: 'Campaign Total Best', value: progression.getTotalBestScore() },
+      { label: 'Total Stars Earned', value: `${progression.getTotalStars()} / ${TOTAL_LEVELS * 3}` },
+      { label: 'Campaign Completion', value: `${progression.getCompletionPercentage()}%` }
+    ]);
+  }
+}
