@@ -718,3 +718,177 @@ export class GameRenderer {
     if (isSelected || isHovered) {
       ctx.strokeStyle = isSelected ? '#ffd166' : 'rgba(255,255,255,0.65)';
       ctx.lineWidth = 3;
+      this.roundRect(ctx, left - 6, top - 6, width + 12, height + 12, 12);
+      ctx.stroke();
+    }
+
+    // Heavy stone/timber frame pillars
+    ctx.fillStyle = kind === 'relief' ? '#5c6470' : '#4a2e1d';
+    ctx.strokeStyle = '#c89b54';
+    ctx.lineWidth = 2;
+    ctx.fillRect(left, top, 8, height);
+    ctx.fillRect(left + width - 8, top, 8, height);
+    ctx.fillRect(left - 3, top, width + 6, 9);
+
+    // Water rushing through open gate opening
+    if (openProgress > 0.08) {
+      ctx.fillStyle = 'rgba(72, 202, 228, 0.72)';
+      const openH = (height - 16) * openProgress;
+      ctx.fillRect(left + 8, top + height - openH, width - 16, openH);
+    }
+
+    // Animated sliding wooden sluice plank
+    const lift = openProgress * (height - 20);
+    const plankY = top + 9 - lift;
+    ctx.fillStyle = kind === 'relief' ? '#8d99ae' : '#9c6644';
+    ctx.strokeStyle = '#3c2415';
+    ctx.lineWidth = 2;
+    this.roundRect(ctx, left + 7, plankY, width - 14, height - 14, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Iron handle crossbar
+    ctx.fillStyle = '#ffd166';
+    ctx.fillRect(x - 10, plankY + (height - 14) / 2 - 2, 20, 4);
+
+    // Gate status pill
+    ctx.fillStyle = 'rgba(11, 23, 19, 0.92)';
+    this.roundRect(ctx, x - 48, top + height + 6, 96, 20, 7);
+    ctx.fill();
+    ctx.fillStyle = gate.isBroken() ? '#ff758f' : isOpen ? '#6ee7b7' : '#f2f5ef';
+    ctx.font = '800 10.5px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const rem = gate.getRemainingActivations();
+    const actSuffix = Number.isFinite(rem) ? ` (${rem})` : '';
+    ctx.fillText(
+      gate.isBroken() ? `${gate.id}: JAMMED` : `${gate.id}: ${isOpen ? 'OPEN' : 'SHUT'}${actSuffix}`,
+      x,
+      top + height + 16
+    );
+
+    if (gate.sequenceOrder) {
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.arc(left + width, top, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#11221c';
+      ctx.font = '900 10px "Segoe UI", sans-serif';
+      ctx.fillText(`${gate.sequenceOrder}`, left + width, top);
+    }
+
+    ctx.restore();
+  }
+
+  drawParticles(ctx, sim) {
+    ctx.save();
+    for (const p of sim.particles) {
+      const alpha = Math.max(0, 1 - p.life / p.maxLife);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  drawRain(ctx, sim) {
+    if (sim.raindrops.length === 0) return;
+    ctx.save();
+    ctx.strokeStyle = sim.gustActive ? 'rgba(190, 233, 255, 0.42)' : 'rgba(180, 224, 248, 0.25)';
+    ctx.lineWidth = sim.gustActive ? 1.8 : 1.2;
+    ctx.beginPath();
+    for (const r of sim.raindrops) {
+      ctx.moveTo(r.x, r.y);
+      ctx.lineTo(r.x - (sim.gustActive ? 5 : 2.5), r.y + r.len);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawCallouts(ctx, sim) {
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '800 14px "Segoe UI", sans-serif';
+    for (const c of sim.callouts) {
+      const alpha = Math.max(0, 1 - c.life / c.maxLife);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = 'rgba(8, 18, 15, 0.8)';
+      const w = ctx.measureText(c.text).width + 18;
+      this.roundRect(ctx, c.x - w / 2, c.y - 13, w, 26, 8);
+      ctx.fill();
+      ctx.fillStyle = c.color;
+      ctx.fillText(c.text, c.x, c.y);
+    }
+    ctx.restore();
+  }
+
+  drawLevelOverlayLabel(ctx, sim) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(11, 24, 20, 0.78)';
+    this.roundRect(ctx, 18, 16, 330, 32, 10);
+    ctx.fill();
+    ctx.fillStyle = '#f2f5ef';
+    ctx.font = '700 13px "Segoe UI", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`${sim.definition.name} • [${sim.definition.difficulty}]`, 30, 32);
+
+    // Moving water-pressure gauge indicator on canvas (top-right)
+    if (sim.levelNum >= 3) {
+      const gx = LOGICAL_WIDTH - 196;
+      const gy = 16;
+      ctx.fillStyle = 'rgba(11, 24, 20, 0.84)';
+      this.roundRect(ctx, gx, gy, 178, 34, 10);
+      ctx.fill();
+
+      const p = Math.round(sim.waterPressure ?? 30);
+      const pColor = p >= 80 ? '#ef476f' : p >= 62 ? '#f77f00' : p >= 45 ? '#ffd166' : '#6ee7b7';
+      ctx.fillStyle = '#b5c7bd';
+      ctx.font = '700 10px "Segoe UI", sans-serif';
+      ctx.fillText(`PRESSURE: ${p} kPa`, gx + 12, gy + 11);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      this.roundRect(ctx, gx + 12, gy + 19, 154, 7, 4);
+      ctx.fill();
+      ctx.fillStyle = pColor;
+      this.roundRect(ctx, gx + 12, gy + 19, Math.max(4, (154 * Math.min(100, p)) / 100), 7, 4);
+      ctx.fill();
+    }
+
+    if (sim.obstacleState?.sideOverflow) {
+      const sx = 18;
+      const sy = 56;
+      ctx.fillStyle = 'rgba(11, 24, 20, 0.8)';
+      this.roundRect(ctx, sx, sy, 185, 24, 8);
+      ctx.fill();
+      const sPct = Math.round(sim.sideOverflowLevel || 0);
+      ctx.fillStyle = sPct >= 75 ? '#ff758f' : '#72efdd';
+      ctx.font = '700 11px "Segoe UI", sans-serif';
+      ctx.fillText(`SIDE CHANNEL: ${sPct}%`, sx + 10, sy + 12);
+    }
+
+    if (sim.gustActive) {
+      ctx.fillStyle = 'rgba(247, 127, 0, 0.9)';
+      this.roundRect(ctx, LOGICAL_WIDTH - 220, 56, 202, 28, 9);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.textAlign = 'center';
+      ctx.font = '800 12px "Segoe UI", sans-serif';
+      ctx.fillText('⛈ MONSOON SURGE ACTIVE', LOGICAL_WIDTH - 119, 70);
+    }
+    ctx.restore();
+  }
+
+  roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+}
