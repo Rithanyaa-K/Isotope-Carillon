@@ -43,3 +43,53 @@ In hillside paddy sluices, you meter bamboo-and-brass **drip siphons**, rotate *
 | `TAB` / `Shift+TAB` | Cycle between interactive components |
 | `←` `↑` `→` `↓` | Navigate spatially between selectable components |
 | `SPACE` | Open or close the selected sluice gate |
+| `E` | Rotate the selected mirror switch by `+45°` |
+| `ENTER` | Activate selected object (Gate / Mirror / Siphon) |
+| `ESC` | Pause or resume the game |
+| `R` | Restart the current level |
+| `M` | Mute / unmute sound effects |
+
+### Mouse & Touch
+- **Click / Tap Mirror Switch**: Rotate mirror by `+45°` (or free a jammed mirror)
+- **Click / Tap Sluice Gate**: Open or close gate (or repair a jammed gate)
+- **Click / Tap Siphon**: Cycle drip rate (`LOW` → `MED` → `HIGH`)
+- **Click / Tap Vessel**: Patch active leaks or focus its associated sluice gate
+- **Click / Tap Blocked Channel**: Clear debris blockage
+
+---
+
+## Project Structure
+
+```text
+terrace-sluice-clepsydra/
+├── .gitignore
+├── index.html
+├── style.css
+├── README.md
+├── vercel.json
+├── assets/
+│   ├── images/
+│   │   └── emblem.svg
+│   └── audio/
+│       └── .gitkeep
+└── src/
+    ├── main.js
+    ├── game.js
+    ├── renderer.js
+    ├── physics.js
+    ├── water.js
+    ├── controls.js
+    ├── levels.js
+    ├── ui.js
+    ├── audio.js
+    ├── entities/
+    │   ├── Gate.js
+    │   ├── Mirror.js
+    │   ├── Vessel.js
+    │   └── Siphon.js
+    └── systems/
+        ├── DifficultyManager.js
+        ├── LevelManager.js
+        ├── ObstacleManager.js
+        ├── ProgressionManager.js
+        ├── ScoreManager.js
