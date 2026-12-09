@@ -178,3 +178,183 @@ export class GameRenderer {
       ctx.lineWidth = 2;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
+          const sx = x + 18 + c * 26 + (r % 2) * 10;
+          const sy = y + 26 + r * 30;
+          const sway = Math.sin(sim.elapsed * 2.2 + c * 0.5 + r) * (sim.gustActive ? 6 : 2.5);
+          ctx.beginPath();
+          ctx.moveTo(sx, sy + 12);
+          ctx.quadraticCurveTo(sx + sway * 0.6, sy, sx + sway, sy - 10);
+          ctx.stroke();
+        }
+      }
+
+      // Terrace label & irrigation percentage pill
+      ctx.fillStyle = 'rgba(11, 24, 19, 0.8)';
+      this.roundRect(ctx, x + 12, y + height - 30, width - 24, 22, 8);
+      ctx.fill();
+      ctx.fillStyle = fillRatio >= 1 ? '#6ee7b7' : '#f2f5ef';
+      ctx.font = '700 12px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const pct = Math.round(fillRatio * 100);
+      ctx.fillText(
+        fillRatio >= 1 ? `${label} — IRRIGATED ✓` : `${label} (${pct}%)`,
+        x + width / 2,
+        y + height - 19
+      );
+
+      ctx.restore();
+    }
+  }
+
+  drawChannels(ctx, sim) {
+    for (const ch of sim.definition.channels) {
+      const [x1, y1] = ch.from;
+      const [x2, y2] = ch.to;
+      const flow = sim.channelFlows[ch.id] ?? 0;
+
+      ctx.save();
+      ctx.lineCap = 'round';
+
+      // Outer stone/wood trough casing
+      ctx.strokeStyle = ch.material === 'stone' ? '#5c6470' : '#6c4223';
+      ctx.lineWidth = 24;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // Inner trough bed
+      ctx.strokeStyle = ch.material === 'stone' ? '#363b42' : '#4a2c16';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // Animated flowing water stream if active
+      const isBlocked = sim.channelBlockedIds?.has(ch.id);
+      const isBarrierClosed = sim.barrierClosedChannelIds?.has(ch.id);
+      const isReversed = sim.reversedChannelIds?.has(ch.id);
+
+      if (flow > 0.1 && !isBlocked && !isBarrierClosed) {
+        ctx.strokeStyle = isReversed ? '#7b2cbf' : '#0096c7';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        // Moving highlight dashes indicating speed & direction (reversed flips sign!)
+        const dirSign = isReversed ? 1 : -1;
+        const dashOffset = dirSign * (sim.elapsed * 90 * (ch.speed || 1));
+        ctx.strokeStyle = isReversed ? '#f77f00' : '#90e0ef';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([12, 16]);
+        ctx.lineDashOffset = dashOffset;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+
+      // Render debris blockage
+      if (isBlocked) {
+        ctx.fillStyle = '#5c4738';
+        ctx.strokeStyle = '#ef476f';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(mx - 8, my, 10, 0, Math.PI * 2);
+        ctx.arc(mx + 8, my + 2, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(13, 27, 22, 0.9)';
+        this.roundRect(ctx, mx - 46, my - 28, 92, 18, 6);
+        ctx.fill();
+        ctx.fillStyle = '#ffd166';
+        ctx.font = '800 10px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('DEBRIS (Click)', mx, my - 19);
+      }
+
+      // Render moving barrier across channel
+      if (sim.obstacleState?.movingBarrier?.channelIds?.includes(ch.id)) {
+        const closed = sim.obstacleState.movingBarrier.closed;
+        ctx.fillStyle = closed ? '#ef476f' : '#43aa8b';
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = 2;
+        const barOffset = closed ? 0 : -18;
+        this.roundRect(ctx, mx - 14, my - 10 + barOffset, 28, 20, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = '800 9px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(closed ? 'SHUT' : 'OPEN', mx, my + barOffset);
+      }
+
+      // Render reverse flow pill
+      if (isReversed) {
+        ctx.fillStyle = 'rgba(123, 44, 191, 0.9)';
+        this.roundRect(ctx, mx - 28, my - 24, 56, 17, 6);
+        ctx.fill();
+        ctx.fillStyle = '#ffd166';
+        ctx.font = '800 10px "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⇄ REV', mx, my - 15.5);
+      }
+
+      ctx.restore();
+    }
+  }
+
+  drawSources(ctx, sim) {
+    for (const src of sim.definition.sources) {
+      ctx.save();
+      // Carved stone mountain spout
+      ctx.fillStyle = '#6c757d';
+      ctx.strokeStyle = '#adb5bd';
+      ctx.lineWidth = 2;
+      this.roundRect(ctx, src.x - 24, src.y - 20, 48, 34, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing spring mouth
+      ctx.fillStyle = '#48cae4';
+      ctx.beginPath();
+      ctx.arc(src.x, src.y + 4, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#e2ece9';
+      ctx.font = '700 11px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(src.label, src.x, src.y - 27);
+      ctx.restore();
+    }
+  }
+
+  drawMirror(ctx, mirror, interaction) {
+    const isSelected = interaction.selectedId === mirror.id;
+    const isHovered = interaction.hoverId === mirror.id;
+
+    ctx.save();
+
+    // Dashed route direction preview when hovered or selected
+    const dir = mirror.getDeflection();
+    if (isSelected || isHovered || mirror.incomingActive) {
+      const vecMap = {
+        left: [-60, 10],
+        right: [60, 10],
+        down: [0, 56],
+        blocked: [0, -34]
+      };
+      const [vx, vy] = vecMap[dir];
+      ctx.save();
