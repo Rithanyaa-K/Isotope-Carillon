@@ -108,3 +108,116 @@ export class ObstacleManager {
     }
 
     // 5. Temporary Broken Sluice Gate
+    if (st.brokenGate) {
+      const bg = st.brokenGate;
+      bg.timer -= dt;
+      if (bg.phase === 'idle' && bg.timer <= 2.5) {
+        bg.phase = 'warning';
+        const activeGates = sim.gates.filter((g) => {
+          if (g.kind === 'relief') return false;
+          const v = sim.vessels.find((vv) => vv.id === g.vesselId);
+          return v && v.deliveryState === 'filling';
+        });
+        const pick = activeGates[0] || sim.gates[0];
+        if (pick) {
+          bg.targetGateId = pick.id;
+          pick.brokenWarningTimer = 2.5;
+          addCallout(sim, pick.x, pick.y - 48, `⚠ ${pick.id} LATCH STRAINED!`, '#ffd166');
+        }
+      } else if (bg.phase === 'warning' && bg.timer <= 0) {
+        bg.phase = 'active';
+        bg.timer = bg.duration || 4.5;
+        const gate = sim.gates.find((g) => g.id === bg.targetGateId);
+        if (gate) {
+          gate.brokenTimer = bg.duration || 4.5;
+          addCallout(sim, gate.x, gate.y - 48, `🔧 ${gate.id} JAMMED! Click to repair`, '#ef476f');
+        }
+      } else if (bg.phase === 'active' && bg.timer <= 0) {
+        bg.phase = 'idle';
+        bg.timer = bg.interval || 17;
+        bg.targetGateId = null;
+      }
+    }
+
+    // 6. Temporary Mirror Malfunction
+    if (st.mirrorMalfunction && sim.mirrors.length > 0) {
+      const mm = st.mirrorMalfunction;
+      mm.timer -= dt;
+      if (mm.phase === 'idle' && mm.timer <= 2.5) {
+        mm.phase = 'warning';
+        const pick = sim.mirrors[Math.floor(sim.elapsed) % sim.mirrors.length];
+        mm.targetMirrorId = pick.id;
+        pick.malfunctionWarningTimer = 2.5;
+        addCallout(sim, pick.x, pick.y - 46, `⚠ ${pick.id} GEAR SLIPPING!`, '#ffd166');
+      } else if (mm.phase === 'warning' && mm.timer <= 0) {
+        mm.phase = 'active';
+        mm.timer = mm.duration || 4.2;
+        const mirror = sim.mirrors.find((m) => m.id === mm.targetMirrorId);
+        if (mirror) {
+          mirror.malfunctionTimer = mm.duration || 4.2;
+          addCallout(sim, mirror.x, mirror.y - 46, `⚙ ${mirror.id} JAMMED! Click to free`, '#ef476f');
+        }
+      } else if (mm.phase === 'active' && mm.timer <= 0) {
+        mm.phase = 'idle';
+        mm.timer = mm.interval || 18;
+        mm.targetMirrorId = null;
+      }
+    }
+
+    // 7. Leaking Vessel
+    if (st.vesselLeak) {
+      const vl = st.vesselLeak;
+      vl.timer -= dt;
+      if (vl.timer <= 0) {
+        vl.timer = vl.interval || 16;
+        const filling = sim.vessels.filter((v) => v.deliveryState === 'filling' && !v.leakActive);
+        if (filling.length > 0) {
+          const pick = filling[Math.floor(sim.elapsed) % filling.length];
+          pick.startLeak(vl.rate || 1.6);
+          addCallout(sim, pick.x, pick.y - pick.height / 2 - 12, `💧 ${pick.id} LEAKING! Click vessel to patch`, '#f77f00');
+        }
+      }
+    }
+  }
+
+  /**
+   * Allows clearing a blocked channel by clicking near it on the canvas.
+   */
+  static tryClearChannelAt(sim, lx, ly) {
+    if (!sim.channelBlockedIds || sim.channelBlockedIds.size === 0) return false;
+    for (const ch of sim.definition.channels) {
+      if (!sim.channelBlockedIds.has(ch.id)) continue;
+      const mx = (ch.from[0] + ch.to[0]) / 2;
+      const my = (ch.from[1] + ch.to[1]) / 2;
+      if (Math.hypot(lx - mx, ly - my) <= 42) {
+        sim.channelBlockedIds.delete(ch.id);
+        if (sim.obstacleState?.channelBlockage) {
+          sim.obstacleState.channelBlockage.phase = 'idle';
+          sim.obstacleState.channelBlockage.timer = sim.obstacleState.channelBlockage.interval || 16;
+        }
+        addCallout(sim, mx, my - 20, 'Debris Cleared!', '#6ee7b7');
+        return true;
+      }
+    }
+    return false;
+  }
+
+  static getActiveObstacleLabels(sim) {
+    const labels = [];
+    const st = sim.obstacleState;
+    if (!st) return labels;
+
+    if (sim.gustActive) labels.push('MONSOON GUST');
+    if (st.pressureSurge?.phase === 'active') labels.push('PRESSURE SURGE');
+    if (st.pressureSurge?.phase === 'warning') labels.push('SURGE WARNING');
+    if (sim.channelBlockedIds?.size > 0) labels.push('CHANNEL BLOCKED');
+    if (sim.reversedChannelIds?.size > 0) labels.push('REVERSE FLOW');
+    if (sim.barrierClosedChannelIds?.size > 0) labels.push('BARRIER CLOSED');
+    if (sim.gates.some((g) => g.isBroken())) labels.push('GATE JAMMED');
+    if (sim.mirrors.some((m) => m.isJammed())) labels.push('MIRROR JAMMED');
+    if (sim.vessels.some((v) => v.leakActive)) labels.push('VESSEL LEAK');
+    if (sim.sideOverflowLevel >= 65) labels.push('SIDE OVERFLOW');
+
+    return labels;
+  }
+}
