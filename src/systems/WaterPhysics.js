@@ -388,3 +388,122 @@ export function stepSimulation(sim, dt, callbacks = {}) {
   // Check Level Complete
   if (sim.vessels.every((v) => v.deliveryState === 'irrigated')) {
     const summary = ScoreManager.finalizeLevelScore(sim);
+    emit('onLevelComplete', summary);
+    return;
+  }
+
+  updateWaterParticles(sim, dt);
+}
+
+/**
+ * Handles gate activation with Clepsydra timing, ordered sequence checks, and limited-latch checks.
+ */
+export function handleGateActivation(sim, gate, callbacks = {}) {
+  const emit = (name, payload) => {
+    if (typeof callbacks[name] === 'function') callbacks[name](payload);
+  };
+
+  // Repair jammed gate on click/activation
+  if (gate.isBroken()) {
+    gate.repairTick(1.8);
+    addCallout(
+      sim,
+      gate.x,
+      gate.y - 46,
+      gate.isBroken() ? `Repairing ${gate.id}...` : `${gate.id} Repaired!`,
+      gate.isBroken() ? '#ffd166' : '#6ee7b7'
+    );
+    return;
+  }
+
+  if (gate.kind === 'relief') {
+    const isOpen = gate.toggle();
+    addCallout(
+      sim,
+      gate.x,
+      gate.y - 46,
+      isOpen ? 'Relief Gate OPEN (-Runoff)' : 'Relief Gate CLOSED',
+      isOpen ? '#72efdd' : '#ffd166'
+    );
+    emit('onGateToggle', { gate, isOpen });
+    return;
+  }
+
+  const vessel = sim.vessels.find((v) => v.id === gate.vesselId);
+  if (!vessel) return;
+
+  if (vessel.deliveryState === 'irrigating') {
+    addCallout(sim, gate.x, gate.y - 44, 'Irrigating Terrace...', '#6ee7b7');
+    return;
+  }
+
+  // Enforce ordered gate sequence if configured
+  if (!gate.isOpen && gate.sequenceOrder && vessel.deliveryState === 'filling') {
+    const blockingEarlier = sim.gates.find((other) => {
+      if (!other.sequenceOrder || other.sequenceOrder >= gate.sequenceOrder) return false;
+      const otherVessel = sim.vessels.find((vv) => vv.id === other.vesselId);
+      return otherVessel && otherVessel.deliveryState === 'filling';
+    });
+    if (blockingEarlier) {
+      ScoreManager.addPenalty(sim, 100, 'sequence');
+      addCallout(
+        sim,
+        gate.x,
+        gate.y - 48,
+        `WRONG ORDER! Irrigate #${blockingEarlier.sequenceOrder} (${blockingEarlier.id}) first (-100)`,
+        '#ef476f'
+      );
+      emit('onTimingPenalty', { vessel, type: 'sequence' });
+      return;
+    }
+  }
+
+  if (!gate.isOpen && gate.isExhausted()) {
+    addCallout(sim, gate.x, gate.y - 46, `${gate.id} LATCH EXHAUSTED!`, '#ef476f');
+    emit('onTimingPenalty', { vessel, type: 'exhausted' });
+    return;
+  }
+
+  const isOpen = gate.toggle();
+  emit('onGateToggle', { gate, isOpen });
+
+  if (!isOpen) {
+    addCallout(sim, gate.x, gate.y - 44, 'Gate Closed — Refilling', '#b5c7bd');
+    return;
+  }
+
+  if (vessel.deliveryState === 'irrigated') {
+    addCallout(sim, gate.x, gate.y - 44, 'Drain Open', '#72efdd');
+    return;
+  }
+
+  if (vessel.isInTargetZone()) {
+    const error = Math.abs(vessel.level - vessel.targetLevel);
+    const isBullseye = error <= 2.2;
+    const points = isBullseye ? 500 : 350;
+    ScoreManager.addTimingScore(sim, points, isBullseye);
+    vessel.deliveryState = 'irrigating';
+    vessel.setFeedback(isBullseye ? 'PERFECT!' : 'ON TARGET!', 2.0);
+    addCallout(
+      sim,
+      vessel.x,
+      vessel.y - vessel.height / 2 - 14,
+      isBullseye ? `BULLSEYE! +${points}` : `TARGET HIT! +${points}`,
+      '#6ee7b7'
+    );
+    emit('onTargetSuccess', { vessel, points, isBullseye });
+  } else if (vessel.isBelowTargetZone()) {
+    ScoreManager.addPenalty(sim, 50, 'early');
+    vessel.setFeedback('TOO EARLY!', 1.8);
+    addCallout(sim, gate.x, gate.y - 48, 'TOO EARLY! Close Gate (-50)', '#ffd166');
+    emit('onTimingPenalty', { vessel, type: 'early' });
+  } else {
+    ScoreManager.addPenalty(sim, 100, 'late');
+    sim.runoffPressure = Math.min(99, sim.runoffPressure + 14);
+    vessel.level = Math.max(18, vessel.level - 38);
+    gate.setOpen(false);
+    vessel.setFeedback('SURGE LOSS!', 2.0);
+    addCallout(sim, vessel.x, vessel.y - vessel.height / 2 - 12, 'TOO LATE! Surge Loss (-100)', '#ef476f');
+    emit('onTimingPenalty', { vessel, type: 'late' });
+  }
+}
