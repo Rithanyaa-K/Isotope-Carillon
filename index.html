@@ -138,3 +138,115 @@
             <button id="btn-instructions" class="btn btn-secondary" type="button">Field Manual &amp; Controls</button>
             <button id="btn-menu-mute" class="btn btn-ghost" type="button">Sound: ON</button>
           </div>
+        </div>
+      </section>
+
+      <!-- TUTORIAL / INSTRUCTIONS OVERLAY -->
+      <section id="screen-tutorial" class="overlay-screen hidden" aria-label="Instructions and Tutorial">
+        <div class="menu-card tutorial-card">
+          <div class="card-top">
+            <span class="level-badge">FIELD MANUAL</span>
+            <h2>How to Operate the Clepsydra</h2>
+          </div>
+
+          <div class="tutorial-grid">
+            <div class="tutorial-item">
+              <h3>1. Drip Siphon &amp; Clepsydra Meter</h3>
+              <p>Water flows through channels and drip siphons into graduated vessels. Watch the water rise into the glowing <strong>Target Zone</strong>. Click a siphon (or press <kbd>ENTER</kbd>) to cycle flow (<code>LOW</code> / <code>MED</code> / <code>HIGH</code>).</p>
+            </div>
+            <div class="tutorial-item">
+              <h3>2. Sluice Gate Timing &amp; Sequence</h3>
+              <p>Open a vessel's sluice gate (<kbd>SPACE</kbd> or Click) <strong>inside the Target Zone</strong>. Watch for numbered sequence badges (<code>#1 → #2</code>) and limited latch pips in advanced levels!</p>
+            </div>
+            <div class="tutorial-item">
+              <h3>3. 45° Rotating Mirror Panels</h3>
+              <p>Toggle mirror switches (<kbd>E</kbd> or Click) to rotate baffles by <strong>45°</strong>. Redirection paths update live. Advanced levels add brief gear cooldowns and temporary malfunctions (click to free).</p>
+            </div>
+            <div class="tutorial-item">
+              <h3>4. Monsoon Obstacles &amp; Repairs</h3>
+              <p>Vent runoff using <strong>Relief Gates</strong> and safe drains. Click <strong>debris blockages</strong> on channels to clear them, click <strong>leaking vessels</strong> to patch cracks, and adapt to <strong>reverse currents</strong> and <strong>moving barriers</strong>.</p>
+            </div>
+          </div>
+
+          <div class="controls-legend">
+            <div><kbd>TAB</kbd> Cycle objects</div>
+            <div><kbd>← ↑ → ↓</kbd> Spatial select</div>
+            <div><kbd>SPACE</kbd> Open/Close gate</div>
+            <div><kbd>E</kbd> Rotate mirror +45°</div>
+            <div><kbd>ENTER</kbd> Activate selected</div>
+            <div><kbd>R</kbd> Restart • <kbd>ESC</kbd> Pause</div>
+          </div>
+
+          <div class="menu-buttons">
+            <button id="btn-tutorial-play" class="btn btn-primary" type="button">Begin Irrigation</button>
+            <button id="btn-tutorial-back" class="btn btn-secondary" type="button">Back</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAUSE OVERLAY -->
+      <section id="screen-paused" class="overlay-screen hidden" aria-label="Paused">
+        <div class="menu-card compact-card">
+          <span class="level-badge">PAUSED</span>
+          <h2>Sluice Mechanism Halted</h2>
+          <p class="menu-tagline">Water flow and monsoon timers are suspended.</p>
+          <div class="menu-buttons vertical">
+            <button id="btn-resume" class="btn btn-primary" type="button">Resume (ESC)</button>
+            <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level (R)</button>
+            <button id="btn-pause-instructions" class="btn btn-secondary" type="button">Field Manual</button>
+            <button id="btn-pause-menu" class="btn btn-ghost" type="button">Level Select / Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL COMPLETE OVERLAY -->
+      <section id="screen-level-complete" class="overlay-screen hidden" aria-label="Level Complete">
+        <div class="menu-card compact-card">
+          <span class="level-badge success">TERRACE IRRIGATED</span>
+          <div id="complete-stars-display" class="stars-reward" aria-label="Earned Stars">★★★</div>
+          <h2 id="complete-title">Level 1 Complete!</h2>
+          <p id="complete-subtitle" class="menu-tagline">Target water delivered cleanly to the rice paddy.</p>
+          <div id="unlock-notice" class="unlock-notice hidden">🔓 Next Level Unlocked!</div>
+          <div id="complete-stats" class="stats-grid"></div>
+          <div class="menu-buttons">
+            <button id="btn-next-level" class="btn btn-primary" type="button">Next Level →</button>
+            <button id="btn-replay-level" class="btn btn-secondary" type="button">Replay Level</button>
+            <button id="btn-complete-menu" class="btn btn-ghost" type="button">Level Select</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME OVER OVERLAY -->
+      <section id="screen-game-over" class="overlay-screen hidden" aria-label="Game Over">
+        <div class="menu-card compact-card danger-card">
+          <span class="level-badge danger">HYDRAULIC FAILURE</span>
+          <h2>Terrace Breached</h2>
+          <p id="gameover-reason" class="menu-tagline">A vessel overflowed beyond critical capacity.</p>
+          <div id="gameover-stats" class="stats-grid"></div>
+          <div class="menu-buttons">
+            <button id="btn-gameover-restart" class="btn btn-primary" type="button">Retry Level (R)</button>
+            <button id="btn-gameover-menu" class="btn btn-ghost" type="button">Level Select</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME COMPLETE (FINAL VICTORY AFTER LEVEL 10) OVERLAY -->
+      <section id="screen-game-complete" class="overlay-screen hidden" aria-label="Campaign Complete">
+        <div class="menu-card compact-card">
+          <span class="level-badge success">THE ULTIMATE MONSOON CONQUERED</span>
+          <div id="final-stars-display" class="stars-reward">★★★</div>
+          <h2>Grand Master of the Clepsydra!</h2>
+          <p id="final-subtitle" class="menu-tagline">All 10 hillside irrigation complexes stabilized against the ultimate storm.</p>
+          <div id="final-stats" class="stats-grid"></div>
+          <div class="menu-buttons">
+            <button id="btn-play-again" class="btn btn-primary" type="button">Replay Level 10</button>
+            <button id="btn-final-menu" class="btn btn-secondary" type="button">Level Select</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
