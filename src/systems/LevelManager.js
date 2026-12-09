@@ -698,3 +698,141 @@ export const LEVEL_DEFINITIONS = {
       { id: 'CH_M5_L', from: [990, 175], to: [880, 232], material: 'wood', speed: 1.55, mirrorId: 'M5', mirrorDir: 'left', targetMirrorId: 'M6' },
       { id: 'CH_M5_R', from: [990, 175], to: [1115, 290], material: 'wood', speed: 1.65, mirrorId: 'M5', mirrorDir: 'right', targetSiphonId: 'S5' },
       { id: 'CH_M5_D', from: [990, 175], to: [990, 520], material: 'stone', speed: 1.45, mirrorId: 'M5', mirrorDir: 'down', isDrain: true },
+
+      { id: 'CH_M6_D', from: [880, 232], to: [880, 290], material: 'wood', speed: 1.5, mirrorId: 'M6', mirrorDir: 'down', targetSiphonId: 'S4' },
+      { id: 'CH_M6_L', from: [880, 232], to: [640, 290], material: 'stone', speed: 1.5, mirrorId: 'M6', mirrorDir: 'left', targetSiphonId: 'S3' },
+      { id: 'CH_M6_R', from: [880, 232], to: [1115, 290], material: 'wood', speed: 1.6, mirrorId: 'M6', mirrorDir: 'right', targetSiphonId: 'S5' },
+
+      { id: 'CH_V1_OUT', from: [165, 512], to: [145, 580], material: 'wood', speed: 1.5, gateId: 'G1' },
+      { id: 'CH_V2_OUT', from: [400, 512], to: [395, 580], material: 'wood', speed: 1.5, gateId: 'G2' },
+      { id: 'CH_V3_OUT', from: [640, 512], to: [640, 580], material: 'wood', speed: 1.55, gateId: 'G3' },
+      { id: 'CH_V4_OUT', from: [880, 512], to: [885, 580], material: 'wood', speed: 1.6, gateId: 'G4' },
+      { id: 'CH_V5_OUT', from: [1115, 512], to: [1135, 580], material: 'wood', speed: 1.65, gateId: 'G5' },
+      { id: 'CH_REL_OUT', from: [520, 495], to: [520, 645], material: 'stone', speed: 1.7, gateId: 'G6' }
+    ],
+    terraces: [
+      { id: 'T1', label: 'Tier 1-W', x: 55, y: 554, width: 195, height: 90, vesselId: 'V1' },
+      { id: 'T2', label: 'Tier 2-W', x: 295, y: 554, width: 195, height: 90, vesselId: 'V2' },
+      { id: 'T3', label: 'Crown 3', x: 540, y: 554, width: 200, height: 90, vesselId: 'V3' },
+      { id: 'T4', label: 'Tier 2-E', x: 785, y: 554, width: 195, height: 90, vesselId: 'V4' },
+      { id: 'T5', label: 'Tier 1-E', x: 1030, y: 554, width: 195, height: 90, vesselId: 'V5' }
+    ],
+    mirrors: [
+      { id: 'M1', label: 'M1', x: 640, y: 140, initialAngle: 135, cooldownDuration: 0.7, switchOffsetX: 44, switchOffsetY: -14, routes: { left: 'TO M2', down: 'TO M3', right: 'TO M5', blocked: 'SPLASH!' } },
+      { id: 'M2', label: 'M2', x: 290, y: 175, initialAngle: 135, cooldownDuration: 0.7, switchOffsetX: -44, switchOffsetY: -14, routes: { left: 'TO V1', right: 'TO M4', down: 'DRAIN', blocked: 'SPLASH!' } },
+      { id: 'M3', label: 'M3', x: 640, y: 214, initialAngle: 90, cooldownDuration: 0.7, switchOffsetX: 44, switchOffsetY: -14, routes: { left: 'TO M4', down: 'TO V3', right: 'TO M6', blocked: 'SPLASH!' } },
+      { id: 'M4', label: 'M4', x: 400, y: 232, initialAngle: 90, cooldownDuration: 0.7, switchOffsetX: -44, switchOffsetY: -14, routes: { down: 'TO V2', left: 'TO V1', right: 'TO V3', blocked: 'SPLASH!' } },
+      { id: 'M5', label: 'M5', x: 990, y: 175, initialAngle: 90, cooldownDuration: 0.7, switchOffsetX: 44, switchOffsetY: -14, routes: { left: 'TO M6', right: 'TO V5', down: 'DRAIN', blocked: 'SPLASH!' } },
+      { id: 'M6', label: 'M6', x: 880, y: 232, initialAngle: 90, cooldownDuration: 0.7, switchOffsetX: 44, switchOffsetY: -14, routes: { down: 'TO V4', left: 'TO V3', right: 'TO V5', blocked: 'SPLASH!' } }
+    ],
+    siphons: [
+      { id: 'S1', label: 'S1', x: 165, y: 300, initialModeIndex: 1, vesselId: 'V1', associatedGateId: 'G1' },
+      { id: 'S2', label: 'S2', x: 400, y: 300, initialModeIndex: 1, vesselId: 'V2', associatedGateId: 'G2' },
+      { id: 'S3', label: 'S3', x: 640, y: 300, initialModeIndex: 1, vesselId: 'V3', associatedGateId: 'G3' },
+      { id: 'S4', label: 'S4', x: 880, y: 300, initialModeIndex: 1, vesselId: 'V4', associatedGateId: 'G4' },
+      { id: 'S5', label: 'S5', x: 1115, y: 300, initialModeIndex: 1, vesselId: 'V5', associatedGateId: 'G5' }
+    ],
+    vessels: [
+      { id: 'V1', label: 'V1 (#1)', x: 165, y: 426, width: 74, height: 152, capacity: 78, initialLevel: 12, targetLevel: 50, tolerance: 3, associatedGateId: 'G1', sequenceOrder: 1 },
+      { id: 'V5', label: 'V5 (#1)', x: 1115, y: 426, width: 74, height: 152, capacity: 78, initialLevel: 10, targetLevel: 52, tolerance: 3, associatedGateId: 'G5', sequenceOrder: 1 },
+      { id: 'V2', label: 'V2 (#2)', x: 400, y: 426, width: 74, height: 152, capacity: 80, initialLevel: 10, targetLevel: 64, tolerance: 3, associatedGateId: 'G2', sequenceOrder: 2 },
+      { id: 'V4', label: 'V4 (#2)', x: 880, y: 426, width: 74, height: 152, capacity: 82, initialLevel: 12, targetLevel: 66, tolerance: 3, associatedGateId: 'G4', sequenceOrder: 2 },
+      { id: 'V3', label: 'V3 (#3)', x: 640, y: 426, width: 74, height: 152, capacity: 80, initialLevel: 12, targetLevel: 58, tolerance: 3, associatedGateId: 'G3', sequenceOrder: 3 }
+    ],
+    gates: [
+      { id: 'G1', label: 'G1 (#1)', kind: 'terrace', x: 226, y: 482, width: 36, height: 54, vesselId: 'V1', sequenceOrder: 1, maxActivations: 3 },
+      { id: 'G2', label: 'G2 (#2)', kind: 'terrace', x: 460, y: 482, width: 36, height: 54, vesselId: 'V2', sequenceOrder: 2, maxActivations: 3 },
+      { id: 'G6', label: 'Relief G6', kind: 'relief', x: 520, y: 492, width: 42, height: 56, vesselId: null },
+      { id: 'G3', label: 'G3 (#3)', kind: 'terrace', x: 700, y: 482, width: 36, height: 54, vesselId: 'V3', sequenceOrder: 3, maxActivations: 3 },
+      { id: 'G4', label: 'G4 (#2)', kind: 'terrace', x: 940, y: 482, width: 36, height: 54, vesselId: 'V4', sequenceOrder: 2, maxActivations: 3 },
+      { id: 'G5', label: 'G5 (#1)', kind: 'terrace', x: 1054, y: 482, width: 36, height: 54, vesselId: 'V5', sequenceOrder: 1, maxActivations: 3 }
+    ],
+    obstacles: {
+      pressureSurge: { interval: 13, duration: 5.5 },
+      channelBlockage: { channelIds: ['CH_M1_L', 'CH_M1_R'], interval: 17, duration: 5.5 },
+      brokenGate: { interval: 20, duration: 4 },
+      mirrorMalfunction: { interval: 21, duration: 4 },
+      vesselLeak: { interval: 19, rate: 1.8 },
+      reverseFlow: { channelIds: ['CH_M3_L'], interval: 15, duration: 7 },
+      movingBarrier: { channelIds: ['CH_M5_R'], period: 11, openRatio: 0.6 },
+      sideOverflow: true
+    }
+  }
+};
+
+export class LevelManager {
+  static getAllLevels() {
+    return Object.values(LEVEL_DEFINITIONS);
+  }
+
+  static getDefinition(levelNum) {
+    return LEVEL_DEFINITIONS[levelNum] || LEVEL_DEFINITIONS[1];
+  }
+
+  static createSimulation(levelNum) {
+    const def = this.getDefinition(levelNum);
+    const diff = DifficultyManager.getProfile(def.id);
+
+    const mirrors = def.mirrors.map((m) => new Mirror(m));
+    const siphons = def.siphons.map((s) => new Siphon(s));
+    const vessels = def.vessels.map((v) => new Vessel(v));
+    const gates = def.gates.map((g) => new Gate(g));
+    const interactables = [...mirrors, ...siphons, ...gates];
+
+    const sim = {
+      levelNum: def.id,
+      definition: def,
+      difficulty: diff,
+      timeRemaining: def.timeLimit,
+      elapsed: 0,
+      runoffPressure: def.id === 1 ? 6 : 16,
+      waterPressure: 30,
+      rainfallIntensity: def.rainIntensity,
+      gustActive: false,
+      gustTimer: 0,
+      score: 0,
+      penalties: 0,
+      scoreBreakdown: {
+        timingPoints: 0,
+        accuracyBonus: 0,
+        mirrorRoutingBonus: 0,
+        bullseyes: 0,
+        overflowCount: 0,
+        penalties: 0,
+        timeBonus: 0,
+        runoffBonus: 0,
+        zeroOverflowBonus: 0,
+        noLeakBonus: 0,
+        efficiencyBonus: 0
+      },
+      waterBudget: {
+        inflow: 0,
+        delivered: 0,
+        leaked: 0,
+        spilled: 0,
+        drained: 0
+      },
+      mirrors,
+      siphons,
+      vessels,
+      gates,
+      interactables,
+      channelFlows: {},
+      siphonInputs: {},
+      particles: [],
+      raindrops: [],
+      callouts: [],
+      totalFlowRate: 0,
+      gameOverReason: '',
+      overflowTimer: 0,
+      overflowTriggered: false
+    };
+
+    ObstacleManager.initObstacles(sim);
+    return sim;
+  }
+}
+
+export function createLevelSimulation(levelNum) {
+  return LevelManager.createSimulation(levelNum);
+}
